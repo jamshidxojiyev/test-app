@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.figma.com)",
+      "Bash(gh pr *)",
+      "PowerShell(gh pr list --repo GeekCraft-Solution/Yangi-TV---Norigin-Spatial-Navigation --head jamshid --state open --json number,url,title)",
+      "Read(//c/Program Files/**)",
+      "Bash(where gh.exe)",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)"
+    ]
+  }
+}

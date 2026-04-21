@@ -1,0 +1,9 @@
+{
+  "short_name": "Inventar",
+  "name": "Inventar - Inventarizatsiya tizimi",
+  "icons": [],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0f172a",
+  "background_color": "#0b1220"
+}

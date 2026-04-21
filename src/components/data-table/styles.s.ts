@@ -1,0 +1,43 @@
+import styled from "styled-components";
+
+export const TableWrap = styled.div`
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+`;
+
+export const Table = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+`;
+
+export const Th = styled.th<{ $align?: "left" | "right" | "center" }>`
+  text-align: ${({ $align }) => $align ?? "left"};
+  padding: 14px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+`;
+
+export const Td = styled.td<{ $align?: "left" | "right" | "center" }>`
+  text-align: ${({ $align }) => $align ?? "left"};
+  padding: 14px 20px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+
+  tr:last-child & {
+    border-bottom: none;
+  }
+`;
+
+export const EmptyRow = styled.td`
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-soft);
+`;
