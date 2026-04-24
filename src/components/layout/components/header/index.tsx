@@ -1,21 +1,34 @@
-import React from "react";
+import { FC } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../../../store";
 import { logoutSlice, selectUser } from "../../../../store/slices/authSlice";
-import { IconBell, IconLogout, IconSearch, IconUser } from "../../../../assets";
 import {
+  IconBell,
+  IconLogout,
+  IconMenu,
+  IconMoon,
+  IconSearch,
+  IconSun,
+  IconUser,
+} from "../../../../assets";
+import { useTheme } from "../../../../hooks";
+import { useLayout } from "../../context";
+import {
+  Actions,
+  Avatar,
   HeaderWrap,
+  IconButton,
+  MenuButton,
   SearchBlock,
   SearchInput,
-  Actions,
-  IconButton,
-  Avatar,
 } from "./styles.s";
 
-const Header: React.FC = () => {
+const Header: FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector(selectUser);
+  const { theme, toggleTheme } = useTheme();
+  const { openSidebar } = useLayout();
 
   const handleLogout = () => {
     dispatch(logoutSlice());
@@ -24,19 +37,36 @@ const Header: React.FC = () => {
 
   return (
     <HeaderWrap>
+      <MenuButton
+        type="button"
+        aria-label="Menyuni ochish"
+        onClick={openSidebar}
+      >
+        <IconMenu size={20} color="var(--text-muted)" />
+      </MenuButton>
       <SearchBlock>
-        <IconSearch size={18} color="#6b7896" />
+        <IconSearch size={18} color="var(--text-soft)" />
         <SearchInput placeholder="Qidirish..." />
       </SearchBlock>
       <Actions>
+        <IconButton
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
+        >
+          {theme === "dark" ? (
+            <IconSun size={20} color="var(--text-muted)" />
+          ) : (
+            <IconMoon size={20} color="var(--text-muted)" />
+          )}
+        </IconButton>
         <IconButton aria-label="Bildirishnomalar">
-          <IconBell size={20} color="#9aa7c2" />
+          <IconBell size={20} color="var(--text-muted)" />
         </IconButton>
         <Avatar title={user?.email ?? "Foydalanuvchi"}>
           <IconUser size={18} color="#ffffff" />
         </Avatar>
         <IconButton onClick={handleLogout} aria-label="Chiqish">
-          <IconLogout size={20} color="#9aa7c2" />
+          <IconLogout size={20} color="var(--text-muted)" />
         </IconButton>
       </Actions>
     </HeaderWrap>

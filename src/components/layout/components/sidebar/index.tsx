@@ -1,24 +1,48 @@
-import React from "react";
+import { FC } from "react";
 import { navLinks } from "../../../../constants/nav";
-import { SidebarWrap, SidebarBrand, SidebarNav, NavItem } from "./styles.s";
+import { IconClose } from "../../../../assets";
+import { useLayout } from "../../context";
+import {
+  Backdrop,
+  CloseButton,
+  NavItem,
+  SidebarBrand,
+  SidebarHeader,
+  SidebarNav,
+  SidebarWrap,
+} from "./styles.s";
 
-const Sidebar: React.FC = () => {
+const Sidebar: FC = () => {
+  const { sidebarOpen, closeSidebar } = useLayout();
+
   return (
-    <SidebarWrap>
-      <SidebarBrand>Inventar</SidebarBrand>
-      <SidebarNav>
-        {navLinks.map(({ key, path, name, Icon }) => (
-          <NavItem key={key} to={path}>
-            {({ isActive }) => (
-              <>
-                <Icon size={20} color={isActive ? "#ffffff" : "#9aa7c2"} />
-                <span>{name}</span>
-              </>
-            )}
-          </NavItem>
-        ))}
-      </SidebarNav>
-    </SidebarWrap>
+    <>
+      <Backdrop $visible={sidebarOpen} onClick={closeSidebar} />
+      <SidebarWrap $open={sidebarOpen}>
+        <SidebarHeader>
+          <SidebarBrand>Inventar</SidebarBrand>
+          <CloseButton
+            type="button"
+            aria-label="Menyuni yopish"
+            onClick={closeSidebar}
+          >
+            <IconClose size={20} color="currentColor" />
+          </CloseButton>
+        </SidebarHeader>
+        <SidebarNav>
+          {navLinks.map(({ key, path, name, Icon }) => (
+            <NavItem key={key} to={path} onClick={closeSidebar}>
+              {({ isActive }) => (
+                <>
+                  <Icon size={20} color={isActive ? "#ffffff" : "#9aa7c2"} />
+                  <span>{name}</span>
+                </>
+              )}
+            </NavItem>
+          ))}
+        </SidebarNav>
+      </SidebarWrap>
+    </>
   );
 };
 

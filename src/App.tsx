@@ -1,9 +1,8 @@
-import React from "react";
+import { FC } from "react";
 import { ToastContainer } from "react-toastify";
 import { Router } from "./routes";
-import "react-toastify/dist/ReactToastify.css";
 
-const App: React.FC = () => {
+const App: FC = () => {
   return (
     <>
       <Router />

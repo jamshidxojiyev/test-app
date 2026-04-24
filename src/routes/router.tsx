@@ -1,4 +1,4 @@
-import React from "react";
+import { FC } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout, ProtectedRoute } from "../components";
 import { PageNotFound } from "../pages";
@@ -7,7 +7,7 @@ import { useAppSelector } from "../store";
 import { selectUser } from "../store/slices/authSlice";
 import { useRoutesHook } from "../hooks";
 
-const Router: React.FC = () => {
+const Router: FC = () => {
   const user = useAppSelector(selectUser);
   const auth = useRoutesHook();
 

@@ -2,9 +2,11 @@ import { configureStore } from "@reduxjs/toolkit";
 
 import {
   authReducer,
+  categoriesReducer,
   incomesReducer,
   productsReducer,
   salesReducer,
+  unitsReducer,
 } from "./slices";
 
 export const Store = configureStore({
@@ -13,6 +15,8 @@ export const Store = configureStore({
     products: productsReducer,
     incomes: incomesReducer,
     sales: salesReducer,
+    categories: categoriesReducer,
+    units: unitsReducer,
   },
 });
 

@@ -18,4 +18,9 @@ export const Content = styled.div`
   display: flex;
   flex-direction: column;
   gap: 24px;
+
+  @media (max-width: 768px) {
+    padding: 16px 16px 32px;
+    gap: 16px;
+  }
 `;

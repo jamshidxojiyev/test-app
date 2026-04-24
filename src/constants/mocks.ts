@@ -6,6 +6,7 @@ export const mockProducts: Product[] = [
   {
     id: 1,
     name: "Sement M-400 50kg",
+    brend: "Akhangar",
     sku: "CEM-400-50",
     category: "sement",
     unit: "qop",
@@ -19,6 +20,7 @@ export const mockProducts: Product[] = [
   {
     id: 2,
     name: "G'isht qizil (oddiy)",
+    brend: "Toshkent",
     sku: "BRK-RED-STD",
     category: "inert",
     unit: "dona",
@@ -32,6 +34,7 @@ export const mockProducts: Product[] = [
   {
     id: 3,
     name: "Armatura Ø12 11.7m",
+    brend: "Rollar",
     sku: "RBR-12-117",
     category: "metal",
     unit: "dona",
@@ -45,6 +48,7 @@ export const mockProducts: Product[] = [
   {
     id: 4,
     name: "Kafel Euroceramica 30x60",
+    brend: "Euroceramica",
     sku: "TIL-EC-3060",
     category: "kafel",
     unit: "metr_kv",
@@ -58,6 +62,7 @@ export const mockProducts: Product[] = [
   {
     id: 5,
     name: "Bo'yoq Tikkurila oq 10L",
+    brend: "Tikkurila",
     sku: "PNT-TK-10-W",
     category: "boyoq",
     unit: "litr",
@@ -71,6 +76,7 @@ export const mockProducts: Product[] = [
   {
     id: 6,
     name: "Qum yuvilgan",
+    brend: "Sementa",
     sku: "SND-WSH",
     category: "inert",
     unit: "tonna",
@@ -84,6 +90,7 @@ export const mockProducts: Product[] = [
   {
     id: 7,
     name: "Kabel VVG 3×2.5",
+    brend: "Electroline",
     sku: "CBL-VVG-325",
     category: "elektr",
     unit: "metr",
@@ -97,6 +104,7 @@ export const mockProducts: Product[] = [
   {
     id: 8,
     name: "Truba PPR Ø20",
+    brend: "Pipelife",
     sku: "PPR-20",
     category: "santexnika",
     unit: "metr",

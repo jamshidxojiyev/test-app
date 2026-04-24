@@ -1,7 +1,7 @@
-import React from "react";
+import {FC} from "react";
 import { HomeWrap } from "./styles.s";
 
-const Home: React.FC = () => {
+const Home: FC = () => {
   return (
     <HomeWrap>
       <h1>Asosiy sahifa</h1>

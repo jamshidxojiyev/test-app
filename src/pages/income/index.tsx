@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  {FC, useState } from "react";
 import {
   ConfirmModal,
   DataTable,
@@ -13,15 +13,17 @@ import {
   addIncomeThunk,
   deleteIncomeThunk,
   selectIncomes,
+  selectUnits,
   updateIncomeThunk,
   useAppDispatch,
   useAppSelector,
 } from "../../store";
 import { IncomeFormModal, ViewIncomeModal } from "./components";
 
-const IncomePage: React.FC = () => {
+const IncomePage: FC = () => {
   const dispatch = useAppDispatch();
   const items = useAppSelector(selectIncomes);
+  const units = useAppSelector(selectUnits);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Income | null>(null);
@@ -59,7 +61,7 @@ const IncomePage: React.FC = () => {
     {
       key: "qty",
       header: "Soni",
-      render: (r) => `${formatNumber(r.quantity)} ${getUnitLabel(r.unit)}`,
+      render: (r) => `${formatNumber(r.quantity)} ${getUnitLabel(units, r.unit)}`,
       align: "center",
     },
     {
@@ -110,7 +112,7 @@ const IncomePage: React.FC = () => {
         title="Kirimni o'chirish"
         message={
           deleting
-            ? `"${deleting.productName}" kirimini o'chirishni tasdiqlaysizmi? Qoldiq ${deleting.quantity} ${getUnitLabel(deleting.unit)}ga kamayadi.`
+            ? `"${deleting.productName}" kirimini o'chirishni tasdiqlaysizmi? Qoldiq ${deleting.quantity} ${getUnitLabel(units, deleting.unit)}ga kamayadi.`
             : ""
         }
         confirmText="O'chirish"

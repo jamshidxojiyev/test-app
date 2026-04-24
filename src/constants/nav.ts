@@ -4,6 +4,7 @@ import {
   IconBox,
   IconCart,
   IconDashboard,
+  IconSettings,
 } from "../assets";
 
 interface NavLinkConfig {
@@ -18,4 +19,5 @@ export const navLinks: NavLinkConfig[] = [
   { key: "products", path: "/products", name: "Mahsulotlar", Icon: IconBox },
   { key: "income", path: "/income", name: "Kirim", Icon: IconArrowDown },
   { key: "sales", path: "/sales", name: "Sotuv", Icon: IconCart },
+  { key: "settings", path: "/settings", name: "Sozlamalar", Icon: IconSettings },
 ];

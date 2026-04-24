@@ -1,39 +1,35 @@
-import { FC, FormEvent, useState } from "react";
+import { FC } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { useFormik } from "formik";
+import { Row } from "gcs-flexbox";
 import { LoginWrap, LoginCard, Form, DemoHint } from "./styles.s";
 import {
   Button,
-  Input,
   TypographyH3,
-  TypographyLabelDefault,
   TypographyParagraph,
   TypographyParagraphBold,
 } from "../../../styles";
-import { Row } from "gcs-flexbox";
+import { FormField } from "../../../components";
 import { useAppDispatch } from "../../../store";
 import { loginSlice } from "../../../store/slices/authSlice";
+import { loginFields } from "./form.data";
+import { validateLoginForm } from "./form.schema";
+import type { LoginFormValues } from "./form.schema";
 
 const Login: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      toast.error("Email va parolni to'ldiring");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error("Email format noto'g'ri");
-      return;
-    }
-    dispatch(loginSlice({ email, password }));
-    toast.success("Muvaffaqiyatli kirdingiz");
-    navigate("/home", { replace: true });
-  };
+  const formik = useFormik<LoginFormValues>({
+    initialValues: { email: "", password: "" },
+    validate: validateLoginForm,
+    onSubmit: (values) => {
+      dispatch(loginSlice(values));
+      toast.success("Muvaffaqiyatli kirdingiz");
+      navigate("/home", { replace: true });
+    },
+  });
 
   return (
     <LoginWrap>
@@ -45,34 +41,30 @@ const Login: FC = () => {
         <TypographyParagraph color="textMuted">
           Hisobingizga kiring va inventarizatsiyani boshqaring
         </TypographyParagraph>
-        <Form onSubmit={handleSubmit}>
-          <Row direction="column" gap={6}>
-            <TypographyLabelDefault color="textMuted" htmlFor="email">
-              Email
-            </TypographyLabelDefault>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="email@example.com"
-            />
+        <Form onSubmit={formik.handleSubmit} noValidate>
+          <Row wrap="wrap" gap={12}>
+            {loginFields.map((field) => {
+              const fieldName = field.name as keyof LoginFormValues;
+              const touched = formik.touched[fieldName];
+              const error = formik.errors[fieldName];
+              return (
+                <FormField
+                  key={field.id}
+                  field={field}
+                  value={formik.values[fieldName]}
+                  error={touched && error ? error : undefined}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                />
+              );
+            })}
           </Row>
-          <Row direction="column" gap={6}>
-            <TypographyLabelDefault color="textMuted" htmlFor="password">
-              Parol
-            </TypographyLabelDefault>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Parol kiriting"
-            />
-          </Row>
-          <Button type="submit" $size="lg" $fullWidth>
+          <Button
+            type="submit"
+            $size="lg"
+            $fullWidth
+            disabled={formik.isSubmitting}
+          >
             Kirish
           </Button>
         </Form>

@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@reduxjs/toolkit": "^2.9.2",
+    "formik": "^2.4.9",
     "gcs-flexbox": "^1.1.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -12,7 +13,9 @@
     "react-scripts": "5.0.1",
     "react-toastify": "^11.0.5",
     "recharts": "^2.15.0",
-    "styled-components": "^6.1.19"
+    "styled-components": "^6.1.19",
+    "zod": "^4.3.6",
+    "zod-formik-adapter": "^2.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",

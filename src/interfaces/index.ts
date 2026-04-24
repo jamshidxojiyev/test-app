@@ -1,11 +1,22 @@
-import type { Category } from "../constants/categories";
-import type { ProductUnit } from "../constants/units";
+export interface ICategory {
+  id: number;
+  value: string;
+  label: string;
+}
 
-export type { Category, ProductUnit };
+export interface IProductUnit {
+  id: number;
+  value: string;
+  label: string;
+}
+
+export type Category = string;
+export type ProductUnit = string;
 
 export interface Product {
   id: number;
   name: string;
+  brend: string;
   sku: string;
   category: Category;
   unit: ProductUnit;

@@ -11,6 +11,11 @@ export const Overlay = styled.div`
   z-index: 1000;
   animation: fadeIn 0.15s ease;
 
+  @media (max-width: 640px) {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
   @keyframes fadeIn {
     from {
       opacity: 0;
@@ -34,6 +39,10 @@ export const Dialog = styled.div<{ $width: number }>`
   overflow: hidden;
   animation: slideUp 0.18s ease;
 
+  @media (max-width: 640px) {
+    max-height: calc(100vh - 24px);
+  }
+
   @keyframes slideUp {
     from {
       opacity: 0;
@@ -53,6 +62,10 @@ export const Header = styled.div`
   gap: 12px;
   padding: 18px 22px;
   border-bottom: 1px solid var(--border);
+
+  @media (max-width: 640px) {
+    padding: 14px 16px;
+  }
 `;
 
 export const Title = styled.h3`
@@ -84,4 +97,8 @@ export const CloseButton = styled.button`
 export const Body = styled.div`
   padding: 20px 22px;
   overflow: auto;
+
+  @media (max-width: 640px) {
+    padding: 16px;
+  }
 `;

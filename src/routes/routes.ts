@@ -5,6 +5,7 @@ import {
   LoginPage,
   ProductsPage,
   SalesPage,
+  SettingsPage,
 } from "../pages";
 
 export interface RouteLinkProps {
@@ -22,4 +23,5 @@ export const mainRoutes: RouteLinkProps[] = [
   { key: "products", path: "/products", component: ProductsPage },
   { key: "income", path: "/income", component: IncomePage },
   { key: "sales", path: "/sales", component: SalesPage },
+  { key: "settings", path: "/settings", component: SettingsPage },
 ];

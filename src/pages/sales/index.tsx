@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  {FC, useState } from "react";
 import {
   ConfirmModal,
   DataTable,
@@ -13,15 +13,17 @@ import {
   addSaleThunk,
   deleteSaleThunk,
   selectSales,
+  selectUnits,
   updateSaleThunk,
   useAppDispatch,
   useAppSelector,
 } from "../../store";
 import { SaleFormModal, ViewSaleModal } from "./components";
 
-const SalesPage: React.FC = () => {
+const SalesPage: FC = () => {
   const dispatch = useAppDispatch();
   const items = useAppSelector(selectSales);
+  const units = useAppSelector(selectUnits);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Sale | null>(null);
@@ -59,7 +61,7 @@ const SalesPage: React.FC = () => {
     {
       key: "qty",
       header: "Soni",
-      render: (r) => `${formatNumber(r.quantity)} ${getUnitLabel(r.unit)}`,
+      render: (r) => `${formatNumber(r.quantity)} ${getUnitLabel(units, r.unit)}`,
       align: "center",
     },
     {
@@ -110,7 +112,7 @@ const SalesPage: React.FC = () => {
         title="Sotuvni o'chirish"
         message={
           deleting
-            ? `"${deleting.productName}" sotuvini o'chirishni tasdiqlaysizmi? Qoldiq ${deleting.quantity} ${getUnitLabel(deleting.unit)}ga ko'payadi.`
+            ? `"${deleting.productName}" sotuvini o'chirishni tasdiqlaysizmi? Qoldiq ${deleting.quantity} ${getUnitLabel(units, deleting.unit)}ga ko'payadi.`
             : ""
         }
         confirmText="O'chirish"

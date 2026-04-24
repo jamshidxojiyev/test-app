@@ -1,17 +1,19 @@
-export const categories = [
-  { value: "sement", label: "Sement" },
-  { value: "metal", label: "Metal / Armatura" },
-  { value: "yogoch", label: "Yog'och" },
-  { value: "kafel", label: "Kafel / Plitka" },
-  { value: "boyoq", label: "Bo'yoq" },
-  { value: "santexnika", label: "Santexnika" },
-  { value: "elektr", label: "Elektr" },
-  { value: "asbob", label: "Asbob" },
-  { value: "inert", label: "Inert materiallar" },
-  { value: "boshqa", label: "Boshqa" },
-] as const;
+import type { ICategory } from "../interfaces";
 
-export type Category = (typeof categories)[number]["value"];
+export const initialCategories: ICategory[] = [
+  { id: 1, value: "sement", label: "Sement" },
+  { id: 2, value: "metal", label: "Metal / Armatura" },
+  { id: 3, value: "yogoch", label: "Yog'och" },
+  { id: 4, value: "kafel", label: "Kafel / Plitka" },
+  { id: 5, value: "boyoq", label: "Bo'yoq" },
+  { id: 6, value: "santexnika", label: "Santexnika" },
+  { id: 7, value: "elektr", label: "Elektr" },
+  { id: 8, value: "asbob", label: "Asbob" },
+  { id: 9, value: "inert", label: "Inert materiallar" },
+  { id: 10, value: "boshqa", label: "Boshqa" },
+];
 
-export const getCategoryLabel = (value: Category): string =>
-  categories.find((c) => c.value === value)?.label ?? value;
+export const getCategoryLabel = (
+  list: ICategory[],
+  value: string,
+): string => list.find((c) => c.value === value)?.label ?? value;

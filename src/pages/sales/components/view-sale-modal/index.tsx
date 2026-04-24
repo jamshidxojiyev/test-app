@@ -2,11 +2,13 @@ import { FC } from "react";
 import { Modal } from "../../../../components";
 import { formatMoney, formatNumber } from "../../../../utils";
 import { getUnitLabel } from "../../../../constants";
+import { selectUnits, useAppSelector } from "../../../../store";
 import { IViewSaleModalProps } from "./index.d";
 import { DetailGrid, Term, Value } from "./styles.s";
 
 const ViewSaleModal: FC<IViewSaleModalProps> = ({ sale, onClose }) => {
   const open = sale !== null;
+  const units = useAppSelector(selectUnits);
 
   return (
     <Modal open={open} onClose={onClose} title="Sotuv tafsilotlari" width={460}>
@@ -17,7 +19,7 @@ const ViewSaleModal: FC<IViewSaleModalProps> = ({ sale, onClose }) => {
 
           <Term>Soni</Term>
           <Value>
-            {formatNumber(sale.quantity)} {getUnitLabel(sale.unit)}
+            {formatNumber(sale.quantity)} {getUnitLabel(units, sale.unit)}
           </Value>
 
           <Term>Birlik narxi</Term>

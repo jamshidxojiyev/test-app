@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  {FC, useState } from "react";
 import { toast } from "react-toastify";
 import { Row } from "gcs-flexbox";
 import {
@@ -16,16 +16,20 @@ import { Subtext } from "../../styles";
 import {
   addProduct,
   deleteProduct,
+  selectCategories,
   selectProducts,
+  selectUnits,
   updateProduct,
   useAppDispatch,
   useAppSelector,
 } from "../../store";
 import { ProductFormModal, ViewProductModal } from "./components";
 
-const Products: React.FC = () => {
+const Products: FC = () => {
   const dispatch = useAppDispatch();
   const products = useAppSelector(selectProducts);
+  const categories = useAppSelector(selectCategories);
+  const units = useAppSelector(selectUnits);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -66,11 +70,12 @@ const Products: React.FC = () => {
 
   const columns: DataColumn<Product>[] = [
     { key: "name", header: "Nomi", render: (r) => r.name },
+    { key: "brend", header: "Brend", render: (r) => r.brend },
     { key: "sku", header: "SKU", render: (r) => r.sku },
     {
       key: "cat",
       header: "Kategoriya",
-      render: (r) => getCategoryLabel(r.category),
+      render: (r) => getCategoryLabel(categories, r.category),
     },
     {
       key: "cost",
@@ -91,7 +96,7 @@ const Products: React.FC = () => {
       render: (r) => (
         <Row gap={8} wrap="nowrap" content="center">
           <Subtext>
-            {formatNumber(r.stock)} {getUnitLabel(r.unit)}
+            {formatNumber(r.stock)} {getUnitLabel(units, r.unit)}
           </Subtext>
           <StockBadge $low={r.stock < r.minStock}>
             {r.stock < r.minStock ? "Kam" : "Yetarli"}

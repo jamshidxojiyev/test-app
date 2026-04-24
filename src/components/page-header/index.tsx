@@ -1,11 +1,7 @@
 import { FC } from "react";
 import { IPageHeaderProps } from "./index.d";
 import { PageHeaderWrap } from "./styles.s";
-import {
-  Button,
-  TypographyH3,
-  TypographyParagraphMedium,
-} from "../../styles";
+import { Button, TypographyH3, TypographyParagraphMedium } from "../../styles";
 import { Row } from "gcs-flexbox";
 
 const PageHeader: FC<IPageHeaderProps> = ({
@@ -16,7 +12,7 @@ const PageHeader: FC<IPageHeaderProps> = ({
 }) => {
   return (
     <PageHeaderWrap>
-      <Row gap={6} direction="column">
+      <Row width="fit-content" gap={6} direction="column">
         <TypographyH3 color="text">{title}</TypographyH3>
         {subtitle && (
           <TypographyParagraphMedium color="textMuted">
