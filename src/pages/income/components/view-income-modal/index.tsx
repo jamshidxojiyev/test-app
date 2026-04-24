@@ -2,13 +2,13 @@ import { FC } from "react";
 import { Modal } from "../../../../components";
 import { formatMoney, formatNumber } from "../../../../utils";
 import { getUnitLabel } from "../../../../constants";
-import { selectUnits, useAppSelector } from "../../../../store";
+import { useGetUnitsQuery } from "../../../../store";
 import { IViewIncomeModalProps } from "./index.d";
 import { DetailGrid, Term, Value } from "./styles.s";
 
 const ViewIncomeModal: FC<IViewIncomeModalProps> = ({ income, onClose }) => {
   const open = income !== null;
-  const units = useAppSelector(selectUnits);
+  const { data: units = [] } = useGetUnitsQuery();
 
   return (
     <Modal open={open} onClose={onClose} title="Kirim tafsilotlari" width={460}>
@@ -29,7 +29,7 @@ const ViewIncomeModal: FC<IViewIncomeModalProps> = ({ income, onClose }) => {
           <Value>{formatMoney(income.totalAmount)}</Value>
 
           <Term>Sana</Term>
-          <Value>{income.date}</Value>
+          <Value>{income.date.slice(0, 10)}</Value>
 
           {income.note && (
             <>

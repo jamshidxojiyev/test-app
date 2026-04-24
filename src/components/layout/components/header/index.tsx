@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../../../store";
+import { useAppDispatch, useAppSelector, useLogoutMutation } from "../../../../store";
 import { logoutSlice, selectUser } from "../../../../store/slices/authSlice";
 import {
   IconBell,
@@ -29,8 +29,14 @@ const Header: FC = () => {
   const user = useAppSelector(selectUser);
   const { theme, toggleTheme } = useTheme();
   const { openSidebar } = useLayout();
+  const [logout] = useLogoutMutation();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logout().unwrap();
+    } catch {
+      // ignore network errors — token is cleared locally regardless
+    }
     dispatch(logoutSlice());
     navigate("/login", { replace: true });
   };
@@ -62,7 +68,7 @@ const Header: FC = () => {
         <IconButton aria-label="Bildirishnomalar">
           <IconBell size={20} color="var(--text-muted)" />
         </IconButton>
-        <Avatar title={user?.email ?? "Foydalanuvchi"}>
+        <Avatar title={user?.name ?? user?.email ?? "Foydalanuvchi"}>
           <IconUser size={18} color="#ffffff" />
         </Avatar>
         <IconButton onClick={handleLogout} aria-label="Chiqish">

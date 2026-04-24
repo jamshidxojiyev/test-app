@@ -9,19 +9,15 @@ import {
 import type { DataColumn } from "../../../../components/data-table/index.d";
 import type { IProductUnit } from "../../../../interfaces";
 import {
-  addUnit,
-  deleteUnit,
-  selectUnits,
-  updateUnit,
-  useAppDispatch,
-  useAppSelector,
+  useDeleteUnitMutation,
+  useGetUnitsQuery,
 } from "../../../../store";
 import { UnitFormModal } from "./components";
 import { Wrap } from "./index.s";
 
 const UnitPage: FC = () => {
-  const dispatch = useAppDispatch();
-  const units = useAppSelector(selectUnits);
+  const { data: units = [], isLoading } = useGetUnitsQuery();
+  const [deleteUnit] = useDeleteUnitMutation();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<IProductUnit | null>(null);
@@ -42,21 +38,19 @@ const UnitPage: FC = () => {
     setEditing(null);
   };
 
-  const handleSubmit = (unit: IProductUnit) => {
-    if (editing) {
-      dispatch(updateUnit(unit));
-      toast.success("O'lchov birligi yangilandi");
-    } else {
-      dispatch(addUnit(unit));
-      toast.success("O'lchov birligi qo'shildi");
-    }
-  };
-
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleting) return;
-    dispatch(deleteUnit(deleting.id));
-    toast.success(`"${deleting.label}" o'chirildi`);
-    setDeleting(null);
+    try {
+      await deleteUnit(deleting.id).unwrap();
+      toast.success(`"${deleting.label}" o'chirildi`);
+    } catch (err) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ??
+        "O'chirishda xatolik";
+      toast.error(message);
+    } finally {
+      setDeleting(null);
+    }
   };
 
   const columns: DataColumn<IProductUnit>[] = [
@@ -85,13 +79,12 @@ const UnitPage: FC = () => {
       <DataTable
         columns={columns}
         rows={units}
-        emptyLabel="O'lchov birliklari yo'q"
+        emptyLabel={isLoading ? "Yuklanmoqda..." : "O'lchov birliklari yo'q"}
       />
       <UnitFormModal
         open={formOpen}
         unit={editing}
         onClose={closeForm}
-        onSubmit={handleSubmit}
       />
       <ConfirmModal
         open={deleting !== null}

@@ -7,7 +7,7 @@ export const loginSchema = z.object({
     .min(5, "Emailni to'ldiring"),
   password: z
     .string()
-    .min(4, "Parolni to'ldiring! Kamida 4 ta belgi bo'lishi kerak")
+    .min(6, "Parolni to'ldiring! Kamida 6 ta belgi bo'lishi kerak")
     .max(100, "Parol uzunligi 100 ta belgidan oshmasligi kerak"),
 });
 

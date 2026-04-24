@@ -1,4 +1,5 @@
-import  {FC, useState } from "react";
+import { FC, useState } from "react";
+import { toast } from "react-toastify";
 import {
   ConfirmModal,
   DataTable,
@@ -10,20 +11,17 @@ import { formatMoney, formatNumber } from "../../utils";
 import type { DataColumn } from "../../components/data-table/index.d";
 import type { Sale } from "../../interfaces";
 import {
-  addSaleThunk,
-  deleteSaleThunk,
-  selectSales,
-  selectUnits,
-  updateSaleThunk,
-  useAppDispatch,
-  useAppSelector,
+  useDeleteSaleMutation,
+  useGetSalesQuery,
+  useGetUnitsQuery,
 } from "../../store";
 import { SaleFormModal, ViewSaleModal } from "./components";
 
 const SalesPage: FC = () => {
-  const dispatch = useAppDispatch();
-  const items = useAppSelector(selectSales);
-  const units = useAppSelector(selectUnits);
+  const { data: items = [], isLoading } = useGetSalesQuery();
+  const { data: units = [] } = useGetUnitsQuery();
+
+  const [deleteSale] = useDeleteSaleMutation();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Sale | null>(null);
@@ -45,15 +43,19 @@ const SalesPage: FC = () => {
     setEditing(null);
   };
 
-  const handleFormSubmit = (sale: Sale): boolean => {
-    const action = editing ? updateSaleThunk(sale) : addSaleThunk(sale);
-    return !!dispatch(action);
-  };
-
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleting) return;
-    dispatch(deleteSaleThunk(deleting.id));
-    setDeleting(null);
+    try {
+      await deleteSale(deleting.id).unwrap();
+      toast.success(`"${deleting.productName}" sotuvi o'chirildi`);
+    } catch (err) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ??
+        "O'chirishda xatolik";
+      toast.error(message);
+    } finally {
+      setDeleting(null);
+    }
   };
 
   const columns: DataColumn<Sale>[] = [
@@ -61,7 +63,8 @@ const SalesPage: FC = () => {
     {
       key: "qty",
       header: "Soni",
-      render: (r) => `${formatNumber(r.quantity)} ${getUnitLabel(units, r.unit)}`,
+      render: (r) =>
+        `${formatNumber(r.quantity)} ${getUnitLabel(units, r.unit)}`,
       align: "center",
     },
     {
@@ -76,7 +79,12 @@ const SalesPage: FC = () => {
       render: (r) => formatMoney(r.totalAmount),
       align: "center",
     },
-    { key: "date", header: "Sana", render: (r) => r.date, align: "center" },
+    {
+      key: "date",
+      header: "Sana",
+      render: (r) => r.date.slice(0, 10),
+      align: "center",
+    },
     {
       key: "actions",
       header: "Amallar",
@@ -99,12 +107,15 @@ const SalesPage: FC = () => {
         buttonText="Sotuv qo'shish"
         buttonAction={openAdd}
       />
-      <DataTable columns={columns} rows={items} emptyLabel="Sotuv yo'q" />
+      <DataTable
+        columns={columns}
+        rows={items}
+        emptyLabel={isLoading ? "Yuklanmoqda..." : "Sotuv yo'q"}
+      />
       <SaleFormModal
         open={formOpen}
         sale={editing}
         onClose={closeForm}
-        onSubmit={handleFormSubmit}
       />
       <ViewSaleModal sale={viewing} onClose={() => setViewing(null)} />
       <ConfirmModal

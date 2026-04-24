@@ -1,9 +1,8 @@
-import { AuthUser, RootState, useAppSelector } from "../store";
+import { RootState, useAppSelector } from "../store";
 
 export const useRoutesHook = () => {
-  const userData: AuthUser | null = useAppSelector(
-    (state: RootState) => state.auth.user,
-  );
+  const token = useAppSelector((state: RootState) => state.auth.token);
+  const user = useAppSelector((state: RootState) => state.auth.user);
 
-  return userData?.email && userData?.password;
+  return !!(token && user);
 };

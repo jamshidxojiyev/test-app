@@ -9,19 +9,15 @@ import {
 import type { DataColumn } from "../../../../components/data-table/index.d";
 import type { ICategory } from "../../../../interfaces";
 import {
-  addCategory,
-  deleteCategory,
-  selectCategories,
-  updateCategory,
-  useAppDispatch,
-  useAppSelector,
+  useDeleteCategoryMutation,
+  useGetCategoriesQuery,
 } from "../../../../store";
 import { CategoryFormModal } from "./components";
 import { Wrap } from "./index.s";
 
 const CategoryPage: FC = () => {
-  const dispatch = useAppDispatch();
-  const categories = useAppSelector(selectCategories);
+  const { data: categories = [], isLoading } = useGetCategoriesQuery();
+  const [deleteCategory] = useDeleteCategoryMutation();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ICategory | null>(null);
@@ -42,21 +38,19 @@ const CategoryPage: FC = () => {
     setEditing(null);
   };
 
-  const handleSubmit = (category: ICategory) => {
-    if (editing) {
-      dispatch(updateCategory(category));
-      toast.success("Kategoriya yangilandi");
-    } else {
-      dispatch(addCategory(category));
-      toast.success("Kategoriya qo'shildi");
-    }
-  };
-
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleting) return;
-    dispatch(deleteCategory(deleting.id));
-    toast.success(`"${deleting.label}" o'chirildi`);
-    setDeleting(null);
+    try {
+      await deleteCategory(deleting.id).unwrap();
+      toast.success(`"${deleting.label}" o'chirildi`);
+    } catch (err) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ??
+        "O'chirishda xatolik";
+      toast.error(message);
+    } finally {
+      setDeleting(null);
+    }
   };
 
   const columns: DataColumn<ICategory>[] = [
@@ -85,13 +79,12 @@ const CategoryPage: FC = () => {
       <DataTable
         columns={columns}
         rows={categories}
-        emptyLabel="Kategoriyalar yo'q"
+        emptyLabel={isLoading ? "Yuklanmoqda..." : "Kategoriyalar yo'q"}
       />
       <CategoryFormModal
         open={formOpen}
         category={editing}
         onClose={closeForm}
-        onSubmit={handleSubmit}
       />
       <ConfirmModal
         open={deleting !== null}

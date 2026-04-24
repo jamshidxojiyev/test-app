@@ -12,8 +12,8 @@ export type FormState = {
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-export const initialForm = (defaultProductId: number | null): FormState => ({
-  productId: defaultProductId !== null ? String(defaultProductId) : "",
+export const initialForm = (defaultProductId: string | null): FormState => ({
+  productId: defaultProductId ?? "",
   quantity: "",
   unitCost: "",
   date: todayISO(),
@@ -21,10 +21,10 @@ export const initialForm = (defaultProductId: number | null): FormState => ({
 });
 
 export const toFormState = (income: Income): FormState => ({
-  productId: String(income.productId),
+  productId: income.productId,
   quantity: String(income.quantity),
   unitCost: String(income.unitCost),
-  date: income.date,
+  date: income.date.slice(0, 10),
   note: income.note ?? "",
 });
 

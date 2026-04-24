@@ -3,17 +3,16 @@ import { Modal } from "../../../../components";
 import { formatMoney, formatNumber } from "../../../../utils";
 import { getCategoryLabel, getUnitLabel } from "../../../../constants";
 import {
-  selectCategories,
-  selectUnits,
-  useAppSelector,
+  useGetCategoriesQuery,
+  useGetUnitsQuery,
 } from "../../../../store";
 import { IViewProductModalProps } from "./index.d";
 import { Badge, DetailGrid, Term, Value } from "./styles.s";
 
 const ViewProductModal: FC<IViewProductModalProps> = ({ product, onClose }) => {
   const open = product !== null;
-  const categories = useAppSelector(selectCategories);
-  const units = useAppSelector(selectUnits);
+  const { data: categories = [] } = useGetCategoriesQuery();
+  const { data: units = [] } = useGetUnitsQuery();
   const margin =
     product && product.costPrice > 0
       ? Math.round(

@@ -1,11 +1,11 @@
 export interface ICategory {
-  id: number;
+  id: string;
   value: string;
   label: string;
 }
 
 export interface IProductUnit {
-  id: number;
+  id: string;
   value: string;
   label: string;
 }
@@ -14,7 +14,7 @@ export type Category = string;
 export type ProductUnit = string;
 
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   brend: string;
   sku: string;
@@ -29,8 +29,8 @@ export interface Product {
 }
 
 export interface Income {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   productName: string;
   unit: ProductUnit;
   quantity: number;
@@ -41,8 +41,8 @@ export interface Income {
 }
 
 export interface Sale {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   productName: string;
   unit: ProductUnit;
   quantity: number;
@@ -51,3 +51,36 @@ export interface Sale {
   date: string;
   note?: string;
 }
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+}
+
+export interface AuthSession {
+  token: string;
+  user: AuthUser;
+}
+
+export type ProductBody = Omit<Product, "id" | "createdAt" | "updatedAt">;
+
+export interface IncomeBody {
+  productId: string;
+  quantity: number;
+  unitCost: number;
+  date?: string;
+  note?: string;
+}
+
+export interface SaleBody {
+  productId: string;
+  quantity: number;
+  unitPrice: number;
+  date?: string;
+  note?: string;
+}
+
+export type CategoryBody = Omit<ICategory, "id">;
+export type UnitBody = Omit<IProductUnit, "id">;

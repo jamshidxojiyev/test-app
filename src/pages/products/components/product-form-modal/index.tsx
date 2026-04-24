@@ -1,33 +1,34 @@
 import { FC, useEffect, useMemo } from "react";
+import { toast } from "react-toastify";
 import { Row } from "gcs-flexbox";
 import { useFormik } from "formik";
 import { FormField, Modal } from "../../../../components";
 import { Button } from "../../../../styles";
-import type { Product } from "../../../../interfaces";
+import type { ProductBody } from "../../../../interfaces";
 import {
-  selectCategories,
-  selectUnits,
-  useAppSelector,
+  useCreateProductMutation,
+  useGetCategoriesQuery,
+  useGetUnitsQuery,
+  useUpdateProductMutation,
 } from "../../../../store";
 import { IProductFormModalProps } from "./index.d";
 import { Actions, Form } from "./styles.s";
 import { buildProductFields } from "./form.data";
-import {
-  initialForm,
-  toFormState,
-  validateProductForm,
-} from "./form.schema";
+import { initialForm, toFormState, validateProductForm } from "./form.schema";
 import type { FormState } from "./form.schema";
 
 const ProductFormModal: FC<IProductFormModalProps> = ({
   open,
   product,
   onClose,
-  onSubmit,
 }) => {
   const isEdit = !!product;
-  const categories = useAppSelector(selectCategories);
-  const units = useAppSelector(selectUnits);
+  const { data: categories = [] } = useGetCategoriesQuery();
+  const { data: units = [] } = useGetUnitsQuery();
+
+  const [createProduct, { isLoading: creating }] = useCreateProductMutation();
+  const [updateProduct, { isLoading: updating }] = useUpdateProductMutation();
+  const submitting = creating || updating;
 
   const defaultCategory = categories[0]?.value ?? "";
   const defaultUnit = units[0]?.value ?? "";
@@ -35,13 +36,11 @@ const ProductFormModal: FC<IProductFormModalProps> = ({
   const formik = useFormik<FormState>({
     initialValues: initialForm(defaultCategory, defaultUnit),
     validate: validateProductForm,
-    onSubmit: (values) => {
-      const nowISO = new Date().toISOString();
+    onSubmit: async (values) => {
       const stock = Number(values.stock);
       const costPrice = Number(values.costPrice);
       const sellPrice = Number(values.sellPrice);
-      const result: Product = {
-        id: product?.id ?? Date.now(),
+      const body: ProductBody = {
         name: values.name.trim(),
         brend: values.brend.trim(),
         sku: values.sku.trim(),
@@ -51,11 +50,22 @@ const ProductFormModal: FC<IProductFormModalProps> = ({
         minStock: product?.minStock ?? Math.max(1, Math.round(stock * 0.2)),
         costPrice,
         sellPrice,
-        createdAt: product?.createdAt ?? nowISO,
-        updatedAt: nowISO,
       };
-      onSubmit(result);
-      onClose();
+      try {
+        if (product) {
+          await updateProduct({ id: product.id, body }).unwrap();
+          toast.success("Mahsulot yangilandi");
+        } else {
+          await createProduct(body).unwrap();
+          toast.success("Mahsulot qo'shildi");
+        }
+        onClose();
+      } catch (err) {
+        const message =
+          (err as { data?: { message?: string } })?.data?.message ??
+          "Xatolik yuz berdi";
+        toast.error(message);
+      }
     },
   });
 
@@ -103,7 +113,7 @@ const ProductFormModal: FC<IProductFormModalProps> = ({
           <Button type="button" $variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={formik.isSubmitting}>
+          <Button type="submit" disabled={submitting || formik.isSubmitting}>
             {isEdit ? "Yangilash" : "Saqlash"}
           </Button>
         </Actions>

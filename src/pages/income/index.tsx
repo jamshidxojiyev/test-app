@@ -1,4 +1,5 @@
-import  {FC, useState } from "react";
+import { FC, useState } from "react";
+import { toast } from "react-toastify";
 import {
   ConfirmModal,
   DataTable,
@@ -10,20 +11,17 @@ import { formatMoney, formatNumber } from "../../utils";
 import type { DataColumn } from "../../components/data-table/index.d";
 import type { Income } from "../../interfaces";
 import {
-  addIncomeThunk,
-  deleteIncomeThunk,
-  selectIncomes,
-  selectUnits,
-  updateIncomeThunk,
-  useAppDispatch,
-  useAppSelector,
+  useDeleteIncomeMutation,
+  useGetIncomesQuery,
+  useGetUnitsQuery,
 } from "../../store";
 import { IncomeFormModal, ViewIncomeModal } from "./components";
 
 const IncomePage: FC = () => {
-  const dispatch = useAppDispatch();
-  const items = useAppSelector(selectIncomes);
-  const units = useAppSelector(selectUnits);
+  const { data: items = [], isLoading } = useGetIncomesQuery();
+  const { data: units = [] } = useGetUnitsQuery();
+
+  const [deleteIncome] = useDeleteIncomeMutation();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Income | null>(null);
@@ -45,15 +43,19 @@ const IncomePage: FC = () => {
     setEditing(null);
   };
 
-  const handleFormSubmit = (income: Income) => {
-    if (editing) dispatch(updateIncomeThunk(income));
-    else dispatch(addIncomeThunk(income));
-  };
-
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleting) return;
-    dispatch(deleteIncomeThunk(deleting.id));
-    setDeleting(null);
+    try {
+      await deleteIncome(deleting.id).unwrap();
+      toast.success(`"${deleting.productName}" kirimi o'chirildi`);
+    } catch (err) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ??
+        "O'chirishda xatolik";
+      toast.error(message);
+    } finally {
+      setDeleting(null);
+    }
   };
 
   const columns: DataColumn<Income>[] = [
@@ -61,7 +63,8 @@ const IncomePage: FC = () => {
     {
       key: "qty",
       header: "Soni",
-      render: (r) => `${formatNumber(r.quantity)} ${getUnitLabel(units, r.unit)}`,
+      render: (r) =>
+        `${formatNumber(r.quantity)} ${getUnitLabel(units, r.unit)}`,
       align: "center",
     },
     {
@@ -76,7 +79,12 @@ const IncomePage: FC = () => {
       render: (r) => formatMoney(r.totalAmount),
       align: "center",
     },
-    { key: "date", header: "Sana", render: (r) => r.date, align: "center" },
+    {
+      key: "date",
+      header: "Sana",
+      render: (r) => r.date.slice(0, 10),
+      align: "center",
+    },
     {
       key: "actions",
       header: "Amallar",
@@ -99,12 +107,15 @@ const IncomePage: FC = () => {
         buttonText="Kirim qo'shish"
         buttonAction={openAdd}
       />
-      <DataTable columns={columns} rows={items} emptyLabel="Kirim yo'q" />
+      <DataTable
+        columns={columns}
+        rows={items}
+        emptyLabel={isLoading ? "Yuklanmoqda..." : "Kirim yo'q"}
+      />
       <IncomeFormModal
         open={formOpen}
         income={editing}
         onClose={closeForm}
-        onSubmit={handleFormSubmit}
       />
       <ViewIncomeModal income={viewing} onClose={() => setViewing(null)} />
       <ConfirmModal

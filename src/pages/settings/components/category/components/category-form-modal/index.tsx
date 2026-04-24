@@ -1,4 +1,5 @@
 import { FC, useEffect } from "react";
+import { toast } from "react-toastify";
 import { Row } from "gcs-flexbox";
 import { useFormik } from "formik";
 import { ICategoryFormModalProps } from "./index.d";
@@ -6,29 +7,50 @@ import { Actions, Form } from "./styles.s";
 import { categoryFields } from "./form.data";
 import { initialForm, toFormState, validateCategoryForm } from "./form.schema";
 import type { FormState } from "./form.schema";
-import { ICategory } from "../../../../../../interfaces";
+import type { CategoryBody } from "../../../../../../interfaces";
 import { FormField, Modal } from "../../../../../../components";
 import { Button } from "../../../../../../styles";
+import {
+  useCreateCategoryMutation,
+  useUpdateCategoryMutation,
+} from "../../../../../../store";
 
 const CategoryFormModal: FC<ICategoryFormModalProps> = ({
   open,
   category,
   onClose,
-  onSubmit,
 }) => {
   const isEdit = !!category;
+
+  const [createCategory, { isLoading: creating }] =
+    useCreateCategoryMutation();
+  const [updateCategory, { isLoading: updating }] =
+    useUpdateCategoryMutation();
+  const submitting = creating || updating;
 
   const formik = useFormik<FormState>({
     initialValues: initialForm,
     validate: validateCategoryForm,
-    onSubmit: (values) => {
-      const result: ICategory = {
-        id: category?.id ?? Date.now(),
+    onSubmit: async (values) => {
+      const body: CategoryBody = {
         value: values.value.trim(),
         label: values.label.trim(),
       };
-      onSubmit(result);
-      onClose();
+      try {
+        if (category) {
+          await updateCategory({ id: category.id, body }).unwrap();
+          toast.success("Kategoriya yangilandi");
+        } else {
+          await createCategory(body).unwrap();
+          toast.success("Kategoriya qo'shildi");
+        }
+        onClose();
+      } catch (err) {
+        const message =
+          (err as { data?: { message?: string } })?.data?.message ??
+          "Xatolik yuz berdi";
+        toast.error(message);
+      }
     },
   });
 
@@ -67,7 +89,7 @@ const CategoryFormModal: FC<ICategoryFormModalProps> = ({
           <Button type="button" $variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={formik.isSubmitting}>
+          <Button type="submit" disabled={submitting || formik.isSubmitting}>
             {isEdit ? "Yangilash" : "Saqlash"}
           </Button>
         </Actions>

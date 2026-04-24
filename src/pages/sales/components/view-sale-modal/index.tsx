@@ -2,13 +2,13 @@ import { FC } from "react";
 import { Modal } from "../../../../components";
 import { formatMoney, formatNumber } from "../../../../utils";
 import { getUnitLabel } from "../../../../constants";
-import { selectUnits, useAppSelector } from "../../../../store";
+import { useGetUnitsQuery } from "../../../../store";
 import { IViewSaleModalProps } from "./index.d";
 import { DetailGrid, Term, Value } from "./styles.s";
 
 const ViewSaleModal: FC<IViewSaleModalProps> = ({ sale, onClose }) => {
   const open = sale !== null;
-  const units = useAppSelector(selectUnits);
+  const { data: units = [] } = useGetUnitsQuery();
 
   return (
     <Modal open={open} onClose={onClose} title="Sotuv tafsilotlari" width={460}>
@@ -29,7 +29,7 @@ const ViewSaleModal: FC<IViewSaleModalProps> = ({ sale, onClose }) => {
           <Value>{formatMoney(sale.totalAmount)}</Value>
 
           <Term>Sana</Term>
-          <Value>{sale.date}</Value>
+          <Value>{sale.date.slice(0, 10)}</Value>
 
           {sale.note && (
             <>

@@ -1,4 +1,5 @@
 import { FC, useEffect } from "react";
+import { toast } from "react-toastify";
 import { Row } from "gcs-flexbox";
 import { useFormik } from "formik";
 import { IUnitFormModalProps } from "./index.d";
@@ -6,29 +7,48 @@ import { Actions, Form } from "./styles.s";
 import { unitFields } from "./form.data";
 import { initialForm, toFormState, validateUnitForm } from "./form.schema";
 import type { FormState } from "./form.schema";
-import { IProductUnit } from "../../../../../../interfaces";
+import type { UnitBody } from "../../../../../../interfaces";
 import { FormField, Modal } from "../../../../../../components";
 import { Button } from "../../../../../../styles";
+import {
+  useCreateUnitMutation,
+  useUpdateUnitMutation,
+} from "../../../../../../store";
 
 const UnitFormModal: FC<IUnitFormModalProps> = ({
   open,
   unit,
   onClose,
-  onSubmit,
 }) => {
   const isEdit = !!unit;
+
+  const [createUnit, { isLoading: creating }] = useCreateUnitMutation();
+  const [updateUnit, { isLoading: updating }] = useUpdateUnitMutation();
+  const submitting = creating || updating;
 
   const formik = useFormik<FormState>({
     initialValues: initialForm,
     validate: validateUnitForm,
-    onSubmit: (values) => {
-      const result: IProductUnit = {
-        id: unit?.id ?? Date.now(),
+    onSubmit: async (values) => {
+      const body: UnitBody = {
         value: values.value.trim(),
         label: values.label.trim(),
       };
-      onSubmit(result);
-      onClose();
+      try {
+        if (unit) {
+          await updateUnit({ id: unit.id, body }).unwrap();
+          toast.success("O'lchov birligi yangilandi");
+        } else {
+          await createUnit(body).unwrap();
+          toast.success("O'lchov birligi qo'shildi");
+        }
+        onClose();
+      } catch (err) {
+        const message =
+          (err as { data?: { message?: string } })?.data?.message ??
+          "Xatolik yuz berdi";
+        toast.error(message);
+      }
     },
   });
 
@@ -67,7 +87,7 @@ const UnitFormModal: FC<IUnitFormModalProps> = ({
           <Button type="button" $variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={formik.isSubmitting}>
+          <Button type="submit" disabled={submitting || formik.isSubmitting}>
             {isEdit ? "Yangilash" : "Saqlash"}
           </Button>
         </Actions>

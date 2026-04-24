@@ -1,4 +1,4 @@
-import  {FC, useState } from "react";
+import { FC, useState } from "react";
 import { toast } from "react-toastify";
 import { Row } from "gcs-flexbox";
 import {
@@ -14,22 +14,19 @@ import type { Product } from "../../interfaces";
 import { StockBadge } from "./styles.s";
 import { Subtext } from "../../styles";
 import {
-  addProduct,
-  deleteProduct,
-  selectCategories,
-  selectProducts,
-  selectUnits,
-  updateProduct,
-  useAppDispatch,
-  useAppSelector,
+  useDeleteProductMutation,
+  useGetCategoriesQuery,
+  useGetProductsQuery,
+  useGetUnitsQuery,
 } from "../../store";
 import { ProductFormModal, ViewProductModal } from "./components";
 
 const Products: FC = () => {
-  const dispatch = useAppDispatch();
-  const products = useAppSelector(selectProducts);
-  const categories = useAppSelector(selectCategories);
-  const units = useAppSelector(selectUnits);
+  const { data: products = [], isLoading } = useGetProductsQuery();
+  const { data: categories = [] } = useGetCategoriesQuery();
+  const { data: units = [] } = useGetUnitsQuery();
+
+  const [deleteProduct] = useDeleteProductMutation();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -51,21 +48,19 @@ const Products: FC = () => {
     setEditing(null);
   };
 
-  const handleFormSubmit = (product: Product) => {
-    if (editing) {
-      dispatch(updateProduct(product));
-      toast.success("Mahsulot yangilandi");
-    } else {
-      dispatch(addProduct(product));
-      toast.success("Mahsulot qo'shildi");
-    }
-  };
-
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleting) return;
-    dispatch(deleteProduct(deleting.id));
-    toast.success(`"${deleting.name}" o'chirildi`);
-    setDeleting(null);
+    try {
+      await deleteProduct(deleting.id).unwrap();
+      toast.success(`"${deleting.name}" o'chirildi`);
+    } catch (err) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ??
+        "O'chirishda xatolik";
+      toast.error(message);
+    } finally {
+      setDeleting(null);
+    }
   };
 
   const columns: DataColumn<Product>[] = [
@@ -126,12 +121,15 @@ const Products: FC = () => {
         buttonText="Mahsulot qo'shish"
         buttonAction={openAdd}
       />
-      <DataTable columns={columns} rows={products} />
+      <DataTable
+        columns={columns}
+        rows={products}
+        emptyLabel={isLoading ? "Yuklanmoqda..." : "Mahsulotlar yo'q"}
+      />
       <ProductFormModal
         open={formOpen}
         product={editing}
         onClose={closeForm}
-        onSubmit={handleFormSubmit}
       />
       <ViewProductModal product={viewing} onClose={() => setViewing(null)} />
       <ConfirmModal

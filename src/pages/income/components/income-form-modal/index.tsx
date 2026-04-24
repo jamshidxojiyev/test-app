@@ -1,13 +1,15 @@
 import { FC, useEffect, useMemo } from "react";
+import { toast } from "react-toastify";
 import { Row } from "gcs-flexbox";
 import { useFormik } from "formik";
 import { FormField, Modal } from "../../../../components";
 import { Button } from "../../../../styles";
-import type { Income } from "../../../../interfaces";
+import type { IncomeBody } from "../../../../interfaces";
 import {
-  selectProducts,
-  selectUnits,
-  useAppSelector,
+  useCreateIncomeMutation,
+  useGetProductsQuery,
+  useGetUnitsQuery,
+  useUpdateIncomeMutation,
 } from "../../../../store";
 import { IIncomeFormModalProps } from "./index.d";
 import { Actions, Form } from "./styles.s";
@@ -23,35 +25,41 @@ const IncomeFormModal: FC<IIncomeFormModalProps> = ({
   open,
   income,
   onClose,
-  onSubmit,
 }) => {
   const isEdit = !!income;
-  const products = useAppSelector(selectProducts);
-  const units = useAppSelector(selectUnits);
+  const { data: products = [] } = useGetProductsQuery();
+  const { data: units = [] } = useGetUnitsQuery();
+
+  const [createIncome, { isLoading: creating }] = useCreateIncomeMutation();
+  const [updateIncome, { isLoading: updating }] = useUpdateIncomeMutation();
+  const submitting = creating || updating;
 
   const formik = useFormik<FormState>({
     initialValues: initialForm(null),
     validate: validateIncomeForm,
-    onSubmit: (values) => {
-      const selected = products.find(
-        (p) => String(p.id) === values.productId,
-      );
-      if (!selected) return;
-      const quantity = Number(values.quantity);
-      const unitCost = Number(values.unitCost);
-      const result: Income = {
-        id: income?.id ?? Date.now(),
-        productId: selected.id,
-        productName: selected.name,
-        unit: selected.unit,
-        quantity,
-        unitCost,
-        totalAmount: quantity * unitCost,
+    onSubmit: async (values) => {
+      const body: IncomeBody = {
+        productId: values.productId,
+        quantity: Number(values.quantity),
+        unitCost: Number(values.unitCost),
         date: values.date,
         note: values.note.trim() || undefined,
       };
-      onSubmit(result);
-      onClose();
+      try {
+        if (income) {
+          await updateIncome({ id: income.id, body }).unwrap();
+          toast.success("Kirim yangilandi");
+        } else {
+          await createIncome(body).unwrap();
+          toast.success("Kirim qo'shildi");
+        }
+        onClose();
+      } catch (err) {
+        const message =
+          (err as { data?: { message?: string } })?.data?.message ??
+          "Xatolik yuz berdi";
+        toast.error(message);
+      }
     },
   });
 
@@ -66,7 +74,7 @@ const IncomeFormModal: FC<IIncomeFormModalProps> = ({
   }, [open, income, products, resetForm]);
 
   const selectedProduct = useMemo(
-    () => products.find((p) => String(p.id) === formik.values.productId),
+    () => products.find((p) => p.id === formik.values.productId),
     [products, formik.values.productId],
   );
 
@@ -103,7 +111,7 @@ const IncomeFormModal: FC<IIncomeFormModalProps> = ({
           <Button type="button" $variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={formik.isSubmitting}>
+          <Button type="submit" disabled={submitting || formik.isSubmitting}>
             {isEdit ? "Yangilash" : "Saqlash"}
           </Button>
         </Actions>

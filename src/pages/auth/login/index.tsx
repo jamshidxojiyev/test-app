@@ -11,8 +11,8 @@ import {
   TypographyParagraphBold,
 } from "../../../styles";
 import { FormField } from "../../../components";
-import { useAppDispatch } from "../../../store";
-import { loginSlice } from "../../../store/slices/authSlice";
+import { useAppDispatch, useLoginMutation } from "../../../store";
+import { setCredentials } from "../../../store/slices/authSlice";
 import { loginFields } from "./form.data";
 import { validateLoginForm } from "./form.schema";
 import type { LoginFormValues } from "./form.schema";
@@ -20,14 +20,23 @@ import type { LoginFormValues } from "./form.schema";
 const Login: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const [login, { isLoading }] = useLoginMutation();
 
   const formik = useFormik<LoginFormValues>({
     initialValues: { email: "", password: "" },
     validate: validateLoginForm,
-    onSubmit: (values) => {
-      dispatch(loginSlice(values));
-      toast.success("Muvaffaqiyatli kirdingiz");
-      navigate("/home", { replace: true });
+    onSubmit: async (values) => {
+      try {
+        const session = await login(values).unwrap();
+        dispatch(setCredentials(session));
+        toast.success("Muvaffaqiyatli kirdingiz");
+        navigate("/home", { replace: true });
+      } catch (err) {
+        const message =
+          (err as { data?: { message?: string; status?: string } })?.data
+            ?.message ?? "Email yoki parol noto'g'ri";
+        toast.error(message);
+      }
     },
   });
 
@@ -63,14 +72,12 @@ const Login: FC = () => {
             type="submit"
             $size="lg"
             $fullWidth
-            disabled={formik.isSubmitting}
+            disabled={isLoading || formik.isSubmitting}
           >
-            Kirish
+            {isLoading ? "Kirilmoqda..." : "Kirish"}
           </Button>
         </Form>
-        <DemoHint>
-          Demo rejim: istalgan email va parol bilan kirish mumkin
-        </DemoHint>
+        <DemoHint>Demo: admin@inventar.uz / admin123</DemoHint>
       </LoginCard>
     </LoginWrap>
   );

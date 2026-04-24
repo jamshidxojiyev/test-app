@@ -1,13 +1,15 @@
 import { ChangeEvent, FC, useEffect, useMemo } from "react";
+import { toast } from "react-toastify";
 import { Row } from "gcs-flexbox";
 import { useFormik } from "formik";
 import { FormField, Modal } from "../../../../components";
 import { Button } from "../../../../styles";
-import type { Sale } from "../../../../interfaces";
+import type { SaleBody } from "../../../../interfaces";
 import {
-  selectProducts,
-  selectUnits,
-  useAppSelector,
+  useCreateSaleMutation,
+  useGetProductsQuery,
+  useGetUnitsQuery,
+  useUpdateSaleMutation,
 } from "../../../../store";
 import { ISaleFormModalProps } from "./index.d";
 import { Actions, Form } from "./styles.s";
@@ -23,34 +25,41 @@ const SaleFormModal: FC<ISaleFormModalProps> = ({
   open,
   sale,
   onClose,
-  onSubmit,
 }) => {
   const isEdit = !!sale;
-  const products = useAppSelector(selectProducts);
-  const units = useAppSelector(selectUnits);
+  const { data: products = [] } = useGetProductsQuery();
+  const { data: units = [] } = useGetUnitsQuery();
+
+  const [createSale, { isLoading: creating }] = useCreateSaleMutation();
+  const [updateSale, { isLoading: updating }] = useUpdateSaleMutation();
+  const submitting = creating || updating;
 
   const formik = useFormik<FormState>({
     initialValues: initialForm(null, null),
     validate: validateSaleForm,
-    onSubmit: (values) => {
-      const selected = products.find(
-        (p) => String(p.id) === values.productId,
-      );
-      if (!selected) return;
-      const quantity = Number(values.quantity);
-      const unitPrice = Number(values.unitPrice);
-      const result: Sale = {
-        id: sale?.id ?? Date.now(),
-        productId: selected.id,
-        productName: selected.name,
-        unit: selected.unit,
-        quantity,
-        unitPrice,
-        totalAmount: quantity * unitPrice,
+    onSubmit: async (values) => {
+      const body: SaleBody = {
+        productId: values.productId,
+        quantity: Number(values.quantity),
+        unitPrice: Number(values.unitPrice),
         date: values.date,
         note: values.note.trim() || undefined,
       };
-      if (onSubmit(result)) onClose();
+      try {
+        if (sale) {
+          await updateSale({ id: sale.id, body }).unwrap();
+          toast.success("Sotuv yangilandi");
+        } else {
+          await createSale(body).unwrap();
+          toast.success("Sotuv qo'shildi");
+        }
+        onClose();
+      } catch (err) {
+        const message =
+          (err as { data?: { message?: string } })?.data?.message ??
+          "Xatolik yuz berdi";
+        toast.error(message);
+      }
     },
   });
 
@@ -67,7 +76,7 @@ const SaleFormModal: FC<ISaleFormModalProps> = ({
   }, [open, sale, products, resetForm]);
 
   const selectedProduct = useMemo(
-    () => products.find((p) => String(p.id) === formik.values.productId),
+    () => products.find((p) => p.id === formik.values.productId),
     [products, formik.values.productId],
   );
 
@@ -81,7 +90,7 @@ const SaleFormModal: FC<ISaleFormModalProps> = ({
   ) => {
     const value = e.target.value;
     setFieldValue("productId", value);
-    const next = products.find((p) => String(p.id) === value);
+    const next = products.find((p) => p.id === value);
     if (next) setFieldValue("unitPrice", String(next.sellPrice));
   };
 
@@ -117,7 +126,7 @@ const SaleFormModal: FC<ISaleFormModalProps> = ({
           <Button type="button" $variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={formik.isSubmitting}>
+          <Button type="submit" disabled={submitting || formik.isSubmitting}>
             {isEdit ? "Yangilash" : "Saqlash"}
           </Button>
         </Actions>

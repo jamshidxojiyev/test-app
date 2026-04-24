@@ -1,36 +1,46 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { parseLocalStorage } from "../../utils";
+import type { AuthSession, AuthUser } from "../../interfaces";
 import type { RootState } from "../store";
+import { TOKEN_STORAGE_KEY } from "../api/baseApi";
 
-export interface AuthUser {
-  email: string;
-  password: string;
-}
+const USER_STORAGE_KEY = "user";
 
 interface AuthState {
+  token: string | null;
   user: AuthUser | null;
 }
 
 const initialState: AuthState = {
-  user: parseLocalStorage<AuthUser>({ key: "user" }),
+  token: localStorage.getItem(TOKEN_STORAGE_KEY),
+  user: parseLocalStorage<AuthUser>({ key: USER_STORAGE_KEY }),
 };
 
 export const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    loginSlice: (state, action: PayloadAction<AuthUser>) => {
-      state.user = action.payload;
-      localStorage.setItem("user", JSON.stringify(action.payload));
+    setCredentials: (state, action: PayloadAction<AuthSession>) => {
+      state.token = action.payload.token;
+      state.user = action.payload.user;
+      localStorage.setItem(TOKEN_STORAGE_KEY, action.payload.token);
+      localStorage.setItem(
+        USER_STORAGE_KEY,
+        JSON.stringify(action.payload.user),
+      );
     },
     logoutSlice: (state) => {
+      state.token = null;
       state.user = null;
-      localStorage.removeItem("user");
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(USER_STORAGE_KEY);
     },
   },
 });
 
 export const selectAuth = (state: RootState) => state.auth;
 export const selectUser = (state: RootState) => state.auth.user;
-export const { loginSlice, logoutSlice } = authSlice.actions;
+export const selectToken = (state: RootState) => state.auth.token;
+
+export const { setCredentials, logoutSlice } = authSlice.actions;
 export const authReducer = authSlice.reducer;
